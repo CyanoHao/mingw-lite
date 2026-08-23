@@ -1,0 +1,5 @@
+---
+BasedOnStyle: InheritParentConfig
+
+BreakBeforeBraces: Allman
+ColumnLimit: 100

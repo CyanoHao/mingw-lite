@@ -10,7 +10,9 @@ function add_thunk_flags()
   add_cxxflags(
     -- set_exceptions('none') doesn't work with Xmake 2.8.7 (Ubuntu 24.04)
     '-fno-exceptions',
+    '-fno-rtti',
     '-fno-threadsafe-statics',
+    '-mlong-double-64',
     '-nostdinc++')
   add_defines(
     'NOMINMAX',
@@ -118,11 +120,9 @@ function enable_if_x86_32()
 end
 
 function enable_test_options()
+  add_cxflags('-mlong-double-64')
   add_defines(
     'NOMINMAX',
-    'NOSTL_NOCRT',
-    'NS_NOSTL=mingw_thunk::stl',
-    'NS_NOCRT=mingw_thunk::libc',
     'WIN32_LEAN_AND_MEAN',
     '_WIN32_WINNT=0x0A00',
     '__USE_MINGW_ANSI_STDIO=0')
@@ -218,15 +218,16 @@ includes('dep/catch2')
 
 includes('ntddi_version.lua')
 
-includes('utf8-musl.lua')
+includes('ovl-advapi32.lua')
+includes('ovl-bcrypt.lua')
+includes('ovl-crypt32.lua')
+includes('ovl-kernel32.lua')
+includes('ovl-msvcrt.lua')
+includes('ovl-pathcch.lua')
+includes('ovl-psapi.lua')
+includes('ovl-shell32.lua')
+includes('ovl-ucrt.lua')
+includes('ovl-user32.lua')
+includes('ovl-ws2_32.lua')
 
-includes('ovl_advapi32.lua')
-includes('ovl_bcrypt.lua')
-includes('ovl_crypt32.lua')
-includes('ovl_kernel32.lua')
-includes('ovl_msvcrt.lua')
-includes('ovl_pathcch.lua')
-includes('ovl_psapi.lua')
-includes('ovl_shell32.lua')
-includes('ovl_ucrt.lua')
-includes('ovl_ws2_32.lua')
+includes('wrap-utf8-crt.lua')

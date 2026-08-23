@@ -1,10 +1,8 @@
 #include <thunk/_common.h>
 #include <thunk/_no_thunk.h>
-#include <thunk/utf8-musl.h>
+#include <thunk/u8crt/ucrt.h>
 
 #include <stdio.h>
-
-#include "@stdio.h"
 
 namespace mingw_thunk
 {
@@ -13,14 +11,10 @@ namespace mingw_thunk
                  char *,
                  __cdecl,
                  fgets,
-                 char *s,
-                 int n,
+                 char *string,
+                 int count,
                  FILE *stream)
   {
-    int fd = _fileno(stream);
-    if (!i::is_console(fd))
-      return __ms_fgets(s, n, stream);
-
-    return musl::fgets(s, n, musl::g_fp_from_fd(fd));
+    return ucrt::fgets(string, count, stream);
   }
 } // namespace mingw_thunk

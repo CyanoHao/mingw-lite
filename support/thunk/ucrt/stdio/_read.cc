@@ -1,10 +1,8 @@
 #include <thunk/_common.h>
 #include <thunk/_no_thunk.h>
-#include <thunk/utf8-musl.h>
+#include <thunk/u8crt/ucrt.h>
 
 #include <io.h>
-
-#include "@stdio.h"
 
 namespace mingw_thunk
 {
@@ -17,9 +15,6 @@ namespace mingw_thunk
                  void *buffer,
                  unsigned int count)
   {
-    if (!i::is_console(fd))
-      return __ms__read(fd, buffer, count);
-
-    return musl::read(fd, buffer, count);
+    return ucrt::_read(fd, buffer, count);
   }
 } // namespace mingw_thunk

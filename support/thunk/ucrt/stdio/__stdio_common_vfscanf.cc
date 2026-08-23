@@ -1,11 +1,9 @@
 #include <thunk/_common.h>
 #include <thunk/_no_thunk.h>
-#include <thunk/utf8-musl.h>
+#include <thunk/u8crt/ucrt.h>
 
 #include <stdint.h>
 #include <stdio.h>
-
-#include "@stdio.h"
 
 namespace mingw_thunk
 {
@@ -20,14 +18,14 @@ namespace mingw_thunk
                  _locale_t locale,
                  va_list arglist)
   {
-    (void)options;
-    (void)locale;
-
-    int fd = _fileno(stream);
-    if (!i::is_console(fd))
+    /* _CRT_INTERNAL_SCANF_SECURECRT (0x1): the _s wrappers pass a
+     * size_t after every %s/%[/%c pointer, a va_list layout the
+     * engine cannot consume — the whole call stays native */
+    if (options & 0x1)
       return __ms___stdio_common_vfscanf(
           options, stream, format, locale, arglist);
 
-    return musl::vfscanf(musl::g_fp_from_fd(fd), format, arglist);
+    return ucrt::__stdio_common_vfscanf(
+        options, stream, format, locale, arglist);
   }
 } // namespace mingw_thunk
