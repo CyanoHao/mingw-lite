@@ -31,7 +31,7 @@ There are several options for build environment:
 
 | Host OS | Technology | Build OS |
 | ------- | ---------- | -------- |
-| Linux | Rootless container (podman) | Ubuntu 24.04 (default)<br>Alpine Linux 3.24<br>Arch Linux<br>Debian ≥ 12<br>Ubuntu ≥ 24.04 |
+| Linux | Rootless container (podman) | Ubuntu 24.04 <sup>DEFAULT</sup><br>Alpine Linux 3.24<br>Arch Linux<br>Debian ≥ 12<br>Ubuntu ≥ 24.04 |
 | Windows | WSL | Ubuntu 24.04 |
 
 Steps:
@@ -95,17 +95,25 @@ A profile is composed of bitness and predefined ABI variant. The combination of 
 | ABI variant \ Bitness | 64 (seh) | 32 (dwarf) |
 | --------------------- | -------- | ---------- |
 | mcf (ucrt, mcf) | 64-mcf | 32-mcf |
-| win32 (ucrt, win32) | 64-win32 | 32-win32 |
+| win32 (ucrt, win32) <sup>DEPRECATED</sup> | 64-win32 | 32-win32 |
 | ucrt (ucrt, posix) | 64-ucrt | 32-ucrt |
-| msvcrt (msvcrt, posix) | 64-msvcrt | 32-msvcrt |
+| msvcrt (msvcrt, posix) <sup>DEPRECATED</sup> | 64-msvcrt | 32-msvcrt |
 
-## Micro Architecture
+## Microarchitecture (μArch)
 
-By default, MinGW Lite is very conservative in micro architecture -- the “64”-bit profiles target the baseline “x86-64” (sse2, 2003); the “32”-bit profiles target “pentium4” (sse2, 2000).
+By default, MinGW Lite is very conservative in μarch -- the “64”-bit profiles target the baseline “x86-64” (sse2, 2003); the “32”-bit profiles target “pentium4” (sse2, 2000).
 
-For better performance, there are “64”-bit “x86-64-v2” (sse4.2, 2008) variants: 64_v2-mcf, 64_v2-win32, 64_v2-ucrt, 64_v2-msvcrt. In addition, they have LTO enabled for GCC and Binutils (and thus optimized for speed in old branches).
+For better performance, there are “64”-bit “x86-64-v2” (sse4.2, 2008) variants: 64_v2-mcf, 64_v2-ucrt. In addition, they have LTO enabled for GCC and Binutils (and thus optimized for speed in old branches).
 
-To work with even older CPUs, there are “32”-bit “i686” (cmov, 1995), “i486” [atomic (bswap, cmpxchg, xadd), 1989] and the baseline “i386” (1985) variants for earlier Windows versions (see below).
+To work with even older CPUs, there are “32”-bit “i686” (cmov, 1995) and “i486” [atomic (bswap, cmpxchg, xadd), 1989] variants for earlier Windows versions (see below).
+
+## C Runtime Library (CRT)
+
+MinGW-w64 provides import libraries for many microsoft CRT versions, among which ucrt (`api-ms-win-crt-` API sets) and msvcrt (`msvcrt.dll`) are the most used ones.
+
+MinGW Lite is based on ucrt. The old systems are supported by [porting ucrt to them](https://github.com/redpanda-cpp/retro-ucrt), instead of switching to another CRT.
+
+The msvcrt profiles (`32-msvcrt` and `64-msvcrt`) are deprecated. They are kept only because msvcrt.dll ships with Windows, so no runtime needs to be installed. Historically they were the way to support old systems, before ucrt was ported.
 
 ## Supported OS Versions
 
@@ -113,32 +121,43 @@ The default `_WIN32_WINNT` value for each branch is based on the earliest Window
 
 Python (GDB scripting engine) often limits the toolchain’s minimum supported OS. However, Python is sometimes a bit aggressive, so we use some [thunks](./doc/thunk.md) to bring back support for earlier Windows versions. The minimum supported OS is the one where the shared runtime libraries are thunk-free.
 
-| Profile | Min OS 16+ | ..., emutls | Min OS 15, 14, 13 |
-| ------- | ---------- | ----------- | ----------------- |
-| *-mcf | NT 6.1 (7) | | NT 6.1 (7) |
-| *-win32 | NT 6.0 (Vista) | | NT 6.0 (Vista) |
-| {64,64_v2}-{ucrt,msvcrt} | NT 6.0 (Vista) | | NT 5.2 (2003) |
-| 32-{ucrt,msvcrt} | NT 6.0 (Vista) | | NT 5.1 (XP) |
+| Profile | Min OS 17+ | Min OS 16 | Min OS 15, 14, 13 |
+| ------- | ---------- | --------- | ----------------- |
+| *-mcf | NT 6.1 (7) | NT 6.1 (7) | NT 6.1 (7) |
+| *-win32 | — <sup>DEPRECATION</sup> | NT 6.0 (Vista) | NT 6.0 (Vista) |
+| 64_v2-ucrt | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 64_v2-msvcrt | — <sup>UCRT MIG</sup> | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 64-{ucrt,msvcrt} | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 32-{ucrt,msvcrt} | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.1 (XP) |
 
 Some profiles have variants for even earlier Windows versions (and possibly older CPUs), as follows.
 
-| Profile variant | Min OS 16+ | ..., emutls | Min OS 15, 14, 13 |
-| --------------- | ---------- | ----------- | ----------------- |
-| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) | |
-| 64-msvcrt_ws2003      | NT 5.2 (2003) | NT 5.2 (2003) | |
-| 32-ucrt_winxp         | NT 5.1 (XP) | NT 5.1 (XP) | |
+| Profile variant | Min OS 17+ | ..., emutls |
+| --------------- | ---------- | ----------- |
+| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) |
+| 32-ucrt_win2000       | NT 5.0 (2000) | NT 5.0 (2000) |
+| 32_686-ucrt_win98     | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) |
+
+And there were msvcrt profile variants in older branches.
+
+| Profile variant | Min OS 16 | 16+emutls | Min OS 15, 14, 13 |
+| --------------- | --------- | --------- | ----------------- |
+| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) | — |
+| 64-msvcrt_ws2003      | NT 5.2 (2003) | NT 5.2 (2003) | — |
+| 32-ucrt_winxp         | NT 5.1 (XP) | NT 5.1 (XP) | — |
 | 32-msvcrt_win2000     | NT 5.0 (2000) | NT 5.0 (2000) | NT 5.0 (2000) |
 | 32_686-msvcrt_win98   | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) |
 | 32_486-msvcrt_win98   | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) |
-| 32_386-msvcrt_win95   | | NT 4.0, 4.10 (98)<br>4.00 (95, limited) | NT 4.0, 4.10 (98)<br>4.00 (95, limited) |
+| 32_386-msvcrt_win95   | — | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> |
 
-Limitations on Windows 95:
-
-- Prerequisite: Windows socket 2 update (for `msvcrt.dll` and `ws2_32.dll`).
-- Loading a dll that has static TLS is impossible. ([KB118816](./doc/kb-118816.md))
-  - Unfortunately, GNU toolchain always add static TLS without checking necessity.
-  - The profile is no longer available for native TLS branches.
-- Atomic operations will introduce observable overhead by calling libatomic subroutines.
+Notes:
+- UCRT MIG – These msvcrt profiles were removed in UCRT migration.
+- LIMIT 95 – These profiles are supposed to work with Windows 95, but with some limitations.
+  - Prerequisite: Windows socket 2 update (for `msvcrt.dll` and `ws2_32.dll`).
+  - Loading a dll that has static TLS is impossible. ([KB118816](./doc/kb-118816.md))
+    - Unfortunately, GNU toolchain always add static TLS without checking necessity.
+    - The profiles is no longer available for native TLS branches.
+  - Atomic operations will introduce observable overhead by calling libatomic subroutines.
 
 ## Beyond MinGW Lite
 

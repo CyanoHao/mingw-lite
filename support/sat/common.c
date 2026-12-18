@@ -309,6 +309,32 @@ int resolve_self_dir(wchar_t dir[MAX_PATH]) {
   return dir_len;
 }
 
+int resolve_ucrt_dir(wchar_t dir[MAX_PATH]) {
+  const wchar_t *const rel_ucrt_dir = L"/ucrt";
+  const int rel_len = wcslen(rel_ucrt_dir);
+
+  int dir_len = resolve_self_dir(dir);
+  if (dir_len + rel_len + 1 >= MAX_PATH)
+    error_exit("Executable path is too long\n");
+
+  wmemcpy(dir + dir_len, rel_ucrt_dir, rel_len);
+  dir[dir_len + rel_len] = 0;
+  return dir_len + rel_len;
+}
+
+void set_path() {
+
+#ifdef UCRT_LOCAL_DEPLOYMENT
+  wchar_t ucrt_dir[MAX_PATH];
+  resolve_ucrt_dir(ucrt_dir);
+  prepend_to_env_path(ucrt_dir);
+#endif
+
+  wchar_t mingw_bin_dir[MAX_PATH];
+  resolve_mingw_bin_dir(mingw_bin_dir);
+  prepend_to_env_path(mingw_bin_dir);
+}
+
 HANDLE spawn(const wchar_t *argv[]) {
   wchar_t cmdline[MAX_CMDLINE];
   int argi = 0;

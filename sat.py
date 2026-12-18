@@ -9,6 +9,7 @@ from _python_path import add_extra_path
 add_extra_path()
 
 from mingw_lite.args import parse_args
+from mingw_lite.fetch import patch
 from mingw_lite.path import ProjectPaths
 from mingw_lite.profile import BranchProfile, resolve_profile
 from mingw_lite.util import XMAKE_ARCH_MAP, ensure
@@ -38,10 +39,25 @@ def extract(path: Path, arx: Path):
     '--no-same-owner',
   ], check = True)
 
+def prepare_retro_ucrt(ver: BranchProfile, paths: ProjectPaths):
+  # TODO: download a release archive instead
+  ucrt_dir = paths.sat_dir / 'ucrt'
+  ensure(ucrt_dir)
+  for dll in sorted(Path('pkg/ucrt').glob('*.dll')):
+    shutil.copy(dll, ucrt_dir / dll.name)
+
 def prepare_test_binary(ver: BranchProfile, paths: ProjectPaths):
   extract(paths.sat_dir, paths.test_driver_pkg)
   extract(paths.sat_dir, paths.mingw_pkg)
   extract(paths.sat_dir, paths.xmake_pkg)
+
+  if ver.ucrt_local_deployment:
+    prepare_retro_ucrt(ver, paths)
+
+    patch(
+      paths.sat_mingw_dir,
+      paths.root_dir / 'patch/sat/xmake-keep-ucrt-path.patch',
+    )
 
   if ver.min_os.major < 4:
     shutil.copy(

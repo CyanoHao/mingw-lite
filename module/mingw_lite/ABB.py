@@ -40,12 +40,15 @@ def build_ABB_test_driver(ver: BranchProfile, paths: ProjectPaths, config: argpa
     f'-DDEBUG_BUILD_DIR="{debug_build_dir}"',
     f'-DRELEASE_BUILD_DIR="{release_build_dir}"',
   ]
-  if ver.native_tls:
-    flags.append('-DNATIVE_TLS')
-  if ver.utf8_thunk:
-    flags.append('-DENABLE_UTF8')
   if ver.lto_bigobj:
     flags.append('-DLTO_BIGOBJ')
+  if ver.native_tls:
+    flags.append('-DNATIVE_TLS')
+  if ver.ucrt_local_deployment:
+    flags.append('-DUCRT_LOCAL_DEPLOYMENT')
+    flags.append('-mcrtdll=msvcrt-os')
+  if ver.utf8_thunk:
+    flags.append('-DENABLE_UTF8')
 
   with overlayfs_ro('/usr/local', [
     # override CRT

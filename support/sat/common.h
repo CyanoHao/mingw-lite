@@ -21,5 +21,7 @@ int resolve_mingw_bin_dir(wchar_t dir[MAX_PATH]);
 int resolve_mingw_lib_shared_dir(wchar_t dir[MAX_PATH]);
 int resolve_mingw_root_dir(wchar_t dir[MAX_PATH]);
 int resolve_self_dir(wchar_t dir[MAX_PATH]);
+int resolve_ucrt_dir(wchar_t dir[MAX_PATH]);
+void set_path();
 HANDLE spawn(const wchar_t *argv[]);
 int wait(HANDLE process);

@@ -1,0 +1,13 @@
+--- a/share/xmake/toolchains/mingw/xmake.lua
++++ b/share/xmake/toolchains/mingw/xmake.lua
+@@ -62,7 +62,9 @@
+         -- add bin search library for loading some dependent .dll files windows
+         local bindir = toolchain:bindir()
+         if bindir and is_host("windows") then
+-            toolchain:add("runenvs", "PATH", bindir)
++            local pathenvs = path.splitenv(os.getenv("PATH"))
++            table.insert(pathenvs, 1, bindir)
++            toolchain:add("runenvs", "PATH", table.unpack(pathenvs))
+         end
+ 
+         -- set toolset
