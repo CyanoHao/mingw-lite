@@ -113,32 +113,44 @@ The default `_WIN32_WINNT` value for each branch is based on the earliest Window
 
 Python (GDB scripting engine) often limits the toolchain’s minimum supported OS. However, Python is sometimes a bit aggressive, so we use some [thunks](./doc/thunk.md) to bring back support for earlier Windows versions. The minimum supported OS is the one where the shared runtime libraries are thunk-free.
 
-| Profile | Min OS 16+ | ..., emutls | Min OS 15, 14, 13 |
-| ------- | ---------- | ----------- | ----------------- |
-| *-mcf | NT 6.1 (7) | | NT 6.1 (7) |
-| *-win32 | NT 6.0 (Vista) | | NT 6.0 (Vista) |
-| {64,64_v2}-{ucrt,msvcrt} | NT 6.0 (Vista) | | NT 5.2 (2003) |
-| 32-{ucrt,msvcrt} | NT 6.0 (Vista) | | NT 5.1 (XP) |
+| Profile | Min OS 17+ | Min OS 16 | Min OS 15, 14, 13 |
+| ------- | ---------- | --------- | ----------------- |
+| *-mcf | NT 6.1 (7) | NT 6.1 (7) | NT 6.1 (7) |
+| *-win32 | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 6.0 (Vista) |
+| 64_v2-ucrt | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 64_v2-msvcrt | — <sup>UCRT MIG</sup> | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 64-{ucrt,msvcrt} | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.2 (2003) |
+| 32-{ucrt,msvcrt} | NT 6.0 (Vista) | NT 6.0 (Vista) | NT 5.1 (XP) |
 
 Some profiles have variants for even earlier Windows versions (and possibly older CPUs), as follows.
 
-| Profile variant | Min OS 16+ | ..., emutls | Min OS 15, 14, 13 |
-| --------------- | ---------- | ----------- | ----------------- |
-| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) | |
-| 64-msvcrt_ws2003      | NT 5.2 (2003) | NT 5.2 (2003) | |
-| 32-ucrt_winxp         | NT 5.1 (XP) | NT 5.1 (XP) | |
+| Profile variant | Min OS 17+ | ..., emutls |
+| --------------- | ---------- | ----------- |
+| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) |
+| 32-ucrt_win2000       | NT 5.0 (2000) | NT 5.0 (2000) |
+| 32_686-ucrt_win98     | NT 4.0, 4.10 (98) | — |
+| 32_686-ucrt_win95     | — | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> |
+| 32_486-ucrt_win98     | NT 4.0, 4.10 (98) | — |
+| 32_486-ucrt_win95     | — | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> |
+
+| Profile variant | Min OS 16 | 16+emutls | Min OS 15, 14, 13 |
+| --------------- | --------- | --------- | ----------------- |
+| 64-ucrt_ws2003        | NT 5.2 (2003) | NT 5.2 (2003) | — |
+| 64-msvcrt_ws2003      | NT 5.2 (2003) | NT 5.2 (2003) | — |
+| 32-ucrt_winxp         | NT 5.1 (XP) | NT 5.1 (XP) | — |
 | 32-msvcrt_win2000     | NT 5.0 (2000) | NT 5.0 (2000) | NT 5.0 (2000) |
 | 32_686-msvcrt_win98   | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) |
 | 32_486-msvcrt_win98   | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) | NT 4.0, 4.10 (98) |
-| 32_386-msvcrt_win95   | | NT 4.0, 4.10 (98)<br>4.00 (95, limited) | NT 4.0, 4.10 (98)<br>4.00 (95, limited) |
+| 32_386-msvcrt_win95   | | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> | NT 4.0, 4.00 (95) <sup>LIMIT 95</sup> |
 
-Limitations on Windows 95:
-
-- Prerequisite: Windows socket 2 update (for `msvcrt.dll` and `ws2_32.dll`).
-- Loading a dll that has static TLS is impossible. ([KB118816](./doc/kb-118816.md))
-  - Unfortunately, GNU toolchain always add static TLS without checking necessity.
-  - The profile is no longer available for native TLS branches.
-- Atomic operations will introduce observable overhead by calling libatomic subroutines.
+Notes:
+- <sup>UCRT MIG</sup> - These msvcrt profiles were removed in UCRT migration.
+- <sup>LIMIT 95</sup> - These profiles are supposed to work with Windows 95, but with some limitations.
+  - Prerequisite: Windows socket 2 update (for `msvcrt.dll` and `ws2_32.dll`).
+  - Loading a dll that has static TLS is impossible. ([KB118816](./doc/kb-118816.md))
+    - Unfortunately, GNU toolchain always add static TLS without checking necessity.
+    - The profiles is no longer available for native TLS branches.
+  - Atomic operations will introduce observable overhead by calling libatomic subroutines.
 
 ## Beyond MinGW Lite
 

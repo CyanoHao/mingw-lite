@@ -17,8 +17,31 @@ args = parser.parse_args()
 
 all_branch = [
   'next', 'current',
-  '16', '16+emutls', '15', '14', '13',
+  '17+emutls', '16', '16+emutls', '15', '14', '13',
 ]
+
+# branch subsets
+b__dev = ['next', 'current']
+b__rel = ['17+emutls', '16', '16+emutls', '15', '14', '13']
+
+# the ucrt era (MinGW Lite UCRT migration)
+b__ucrt__std = ['next', 'current']
+b__ucrt__emutls = ['17+emutls']
+b__ucrt = b__ucrt__std + b__ucrt__emutls
+b__pre_ucrt__std = ['16', '15', '14', '13']
+b__pre_ucrt__emutls = ['16+emutls']
+b__pre_ucrt = b__pre_ucrt__std + b__pre_ucrt__emutls
+
+# the tls era (GCC native TLS, baseline Vista)
+b__ml_tls__std = ['16']
+b__ml_tls__emutls = ['16+emutls']
+b__ml_tls = b__ml_tls__std + b__ml_tls__emutls
+b__tls__std = ['next', 'current', '16']
+b__tls__emutls = ['17+emutls', '16+emutls']
+b__tls = b__tls__std + b__tls__emutls
+b__pre_tls = ['15', '14', '13']
+
+b__all__std = b__ucrt__std + b__ml_tls__std + b__pre_tls
 
 common_profile = [
   '64-mcf', '64-win32', '64-ucrt', '64-msvcrt',
@@ -28,16 +51,16 @@ common_profile = [
   '64_v2-mcf', '64_v2-win32', '64_v2-ucrt', '64_v2-msvcrt',
 ]
 all_old_profile = [
-  '64-ucrt_ws2003', '64-msvcrt_ws2003',
-  '32-ucrt_winxp',  '32-msvcrt_win2000',
-  '32_686-msvcrt_win98',
-  '32_486-msvcrt_win98',
-  '32_386-msvcrt_win95',
+  '64-ucrt_ws2003',                         '64-msvcrt_ws2003',
+  '32-ucrt_winxp',     '32-ucrt_win2000',   '32-msvcrt_win2000',
+  '32_686-ucrt_win98', '32_686-ucrt_win95', '32_686-msvcrt_win98',
+  '32_486-ucrt_win98', '32_486-ucrt_win95', '32_486-msvcrt_win98',
+                                            '32_386-msvcrt_win95',
 ]
 release_old_profile = [
-  '32-msvcrt_win2000',
-  '32_686-msvcrt_win98',
-  '32_486-msvcrt_win98',
+  '32-ucrt_win2000',   '32-msvcrt_win2000',
+  '32_686-ucrt_win98', '32_686-msvcrt_win98',
+  '32_486-ucrt_win98', '32_486-msvcrt_win98',
 ]
 beyond_profile = [
   # u8crt
@@ -48,9 +71,43 @@ beyond_profile = [
 ]
 
 exclude_profile_branch = [
+  *( # UCRT migration - new branch
+    {'profile': p, 'branch': b}
+    for p in [
+      '64_v2-msvcrt', # 64-msvcrt, 32-msvcrt intentionally kept for fewer dependencies
+      '64-msvcrt_ws2003', '32-msvcrt_win2000',
+      '32-ucrt_winxp', # extended to win2000
+      '32_686-msvcrt_win98',
+      '32_486-msvcrt_win98',
+      '32_386-msvcrt_win95',
+    ]
+    for b in b__ucrt
+  ),
+  *( # UCRT migration - old branch
+    {'profile': p, 'branch': b}
+    for p in [
+      '32-ucrt_win2000',
+      '32_686-ucrt_win98', '32_686-ucrt_win95',
+      '32_486-ucrt_win98', '32_486-ucrt_win95',
+    ]
+    for b in b__pre_ucrt
+  ),
+  *( # UCRT migration - native TLS specific
+    {'profile': p, 'branch': b}
+    for p in [
+      '32_686-ucrt_win98',
+      '32_486-ucrt_win98',
+    ]
+    for b in b__ucrt__emutls
+  ),
   *( # native TLS removal
-    {'profile': '32_386-msvcrt_win95', 'branch': b}
-    for b in ['next', 'current', '16']
+    {'profile': p, 'branch': b}
+    for p in [
+      '32_686-ucrt_win95',
+      '32_486-ucrt_win95',
+      '32_386-msvcrt_win95',
+    ]
+    for b in b__tls__std
   ),
   *( # native TLS
     {'profile': p, 'branch': b}
@@ -67,28 +124,27 @@ exclude_profile_branch = [
     # as GCC 16 introduces native TLS, and some newer APIs are called by standard library,
     # the baseline is raised to Windows Vista. Windows XP is still supported for its usage.
     # for the same reason we initially supported Windows 2000, 32-msvcrt_win2000 is de-deprecated.
-
-    # it's a coincidence that 32-msvcrt_win2000 by any branch is not excluded.
     for p in [
       '64-ucrt_ws2003', '64-msvcrt_ws2003',
       '32-ucrt_winxp',
     ]
-    for b in ['15', '14', '13']
+    for b in b__pre_tls
   ),
   *( # emutls
-    {'profile': f'{bit}-{abi}', 'branch': '16+emutls'}
+    {'profile': f'{bit}-{abi}', 'branch': b}
     for bit in ['64', '32', '64_v2']
     for abi in ['mcf', 'win32', 'ucrt', 'msvcrt']
+    for b in b__tls__emutls
   ),
-  *( # u8crt
+  *( # u8crt (dev only)
     {'profile': p, 'branch': b}
     for p in ['64-u8crt', '32-u8crt']
-    for b in ['16', '16+emutls', '15', '14', '13']
+    for b in b__rel
   ),
-  *( # optimization level
+  *( # optimization level (dev only)
     {'profile': p, 'branch': b}
     for p in ['64-ucrt_og', '64-ucrt_o1', '64-ucrt_oz', '64-ucrt_os', '64-ucrt_o3']
-    for b in ['16', '16+emutls', '15', '14', '13']
+    for b in b__rel
   ),
 ]
 
@@ -101,30 +157,22 @@ alt_osrel = [
   'alpine324',
 ]
 
-# branch subsets for SAT group construction
-_b_std = ['next', 'current', '16', '15', '14', '13']
-_b_std_17_16 = ['next', 'current', '16']  # baseline vista; default to native TLS
-_b_std_15_14_13 = ['15', '14', '13']      # baseline xp; default to emulated TLS
-_b_dev = ['next', 'current']
-_b_emutls = ['16+emutls']
-_b_non_conforming_manifest = ['15', '14', '13']  # see above (32-msvcrt_win2000)
-
 sat_group: list[SatGroup] = [
   {
     'name': '64-nt61',
-    'items': [{'profile': '64-mcf', 'branch': b} for b in _b_std],
+    'items': [{'profile': '64-mcf', 'branch': b} for b in b__all__std],
     'pattern': 'mingw64-mcf-*',
     'dict': '1024m',
   },
   {
     'name': '64_v2-nt61',
-    'items': [{'profile': '64_v2-mcf', 'branch': b} for b in _b_std],
+    'items': [{'profile': '64_v2-mcf', 'branch': b} for b in b__all__std],
     'pattern': 'mingw64_v2-mcf-*',
     'dict': '1024m',
   },
   {
     'name': '32-nt61',
-    'items': [{'profile': '32-mcf', 'branch': b} for b in _b_std],
+    'items': [{'profile': '32-mcf', 'branch': b} for b in b__all__std],
     'pattern': 'mingw32-mcf-*',
     # 32-bit limited address space
     'dict': '512m',
@@ -132,9 +180,9 @@ sat_group: list[SatGroup] = [
   {
     'name': '64-nt60',
     'items': [
-      *({'profile': '64-win32',   'branch': b} for b in _b_std),
-      *({'profile': '64-ucrt',    'branch': b} for b in _b_std_17_16),
-      *({'profile': '64-msvcrt',  'branch': b} for b in _b_std_17_16),
+      *({'profile': '64-win32',   'branch': b} for b in b__all__std),
+      *({'profile': '64-ucrt',    'branch': b} for b in b__tls__std),
+      *({'profile': '64-msvcrt',  'branch': b} for b in b__tls__std),
     ],
     'pattern': '{mingw64-win32-*,mingw64-ucrt-*,mingw64-msvcrt-*}',
     'dict': '1024m',
@@ -142,9 +190,9 @@ sat_group: list[SatGroup] = [
   {
     'name': '64_v2-nt60',
     'items': [
-      *({'profile': '64_v2-win32',  'branch': b} for b in _b_std),
-      *({'profile': '64_v2-ucrt',   'branch': b} for b in _b_std_17_16),
-      *({'profile': '64_v2-msvcrt', 'branch': b} for b in _b_std_17_16),
+      *({'profile': '64_v2-win32',  'branch': b} for b in b__all__std),
+      *({'profile': '64_v2-ucrt',   'branch': b} for b in b__tls__std),
+      *({'profile': '64_v2-msvcrt', 'branch': b} for b in b__ml_tls__std),
     ],
     'pattern': '{mingw64_v2-win32-*,mingw64_v2-ucrt-*,mingw64_v2-msvcrt-*}',
     'dict': '1024m',
@@ -152,9 +200,9 @@ sat_group: list[SatGroup] = [
   {
     'name': '32-nt60',
     'items': [
-      *({'profile': '32-win32',  'branch': b} for b in _b_std),
-      *({'profile': '32-ucrt',   'branch': b} for b in _b_std_17_16),
-      *({'profile': '32-msvcrt', 'branch': b} for b in _b_std_17_16),
+      *({'profile': '32-win32',  'branch': b} for b in b__all__std),
+      *({'profile': '32-ucrt',   'branch': b} for b in b__tls__std),
+      *({'profile': '32-msvcrt', 'branch': b} for b in b__tls__std),
     ],
     'pattern': '{mingw32-win32-*,mingw32-ucrt-*,mingw32-msvcrt-*}',
     # 32-bit limited address space
@@ -163,10 +211,10 @@ sat_group: list[SatGroup] = [
   {
     'name': '64-nt52',
     'items': [
-      *({'profile': '64-ucrt',          'branch': b} for b in _b_std_15_14_13),
-      *({'profile': '64-msvcrt',        'branch': b} for b in _b_std_15_14_13),
-      *({'profile': '64-ucrt_ws2003',   'branch': b} for b in _b_std_17_16 + _b_emutls),
-      *({'profile': '64-msvcrt_ws2003', 'branch': b} for b in _b_std_17_16 + _b_emutls),
+      *({'profile': '64-ucrt',          'branch': b} for b in b__pre_tls),
+      *({'profile': '64-msvcrt',        'branch': b} for b in b__pre_tls),
+      *({'profile': '64-ucrt_ws2003',   'branch': b} for b in b__tls),
+      *({'profile': '64-msvcrt_ws2003', 'branch': b} for b in b__ml_tls),
     ],
     'pattern': '{mingw64-ucrt-*,mingw64-msvcrt-*,mingw64-ucrt_ws2003-*,mingw64-msvcrt_ws2003-*}',
     'dict': '1024m',
@@ -174,8 +222,8 @@ sat_group: list[SatGroup] = [
   {
     'name': '64_v2-nt52',
     'items': [
-      *({'profile': '64_v2-ucrt',   'branch': b} for b in _b_std_15_14_13),
-      *({'profile': '64_v2-msvcrt', 'branch': b} for b in _b_std_15_14_13),
+      *({'profile': '64_v2-ucrt',   'branch': b} for b in b__pre_tls),
+      *({'profile': '64_v2-msvcrt', 'branch': b} for b in b__pre_tls),
     ],
     'pattern': '{mingw64_v2-ucrt-*,mingw64_v2-msvcrt-*}',
     'dict': '1024m',
@@ -183,9 +231,9 @@ sat_group: list[SatGroup] = [
   {
     'name': '32-nt51',
     'items': [
-      *({'profile': '32-ucrt',       'branch': b} for b in _b_std_15_14_13),
-      *({'profile': '32-msvcrt',     'branch': b} for b in _b_std_15_14_13),
-      *({'profile': '32-ucrt_winxp', 'branch': b} for b in _b_std_17_16 + _b_emutls),
+      *({'profile': '32-ucrt',         'branch': b} for b in b__pre_tls),
+      *({'profile': '32-msvcrt',       'branch': b} for b in b__pre_tls),
+      *({'profile': '32-ucrt_winxp',   'branch': b} for b in b__ml_tls),
     ],
     'pattern': '{mingw32-ucrt-*,mingw32-msvcrt-*,mingw32-ucrt_winxp-*}',
     # 32-bit limited address space
@@ -193,28 +241,51 @@ sat_group: list[SatGroup] = [
   },
   {
     'name': '32-nt50',
-    'items': [{'profile': '32-msvcrt_win2000', 'branch': b} for b in _b_std_17_16 + _b_emutls + _b_non_conforming_manifest],
-    'pattern': 'mingw32-msvcrt_win2000-*',
+    'items': [
+      *({'profile': '32-ucrt_win2000', 'branch': b} for b in b__ucrt),
+      *({'profile': '32-msvcrt_win2000', 'branch': b} for b in b__pre_ucrt),
+    ],
+    'pattern': '{mingw32-ucrt_win2000-*,mingw32-msvcrt_win2000-*}',
     # 32-bit limited address space
     'dict': '512m',
   },
   {
     'name': '32_686-410',
-    'items': [{'profile': '32_686-msvcrt_win98', 'branch': b} for b in _b_std + _b_emutls],
-    'pattern': 'mingw32_686-msvcrt_win98-*',
+    'items': [
+      *({'profile': '32_686-ucrt_win98', 'branch': b} for b in b__ucrt__std),
+      *({'profile': '32_686-msvcrt_win98', 'branch': b} for b in b__pre_ucrt),
+    ],
+    'pattern': '{mingw32_686-ucrt_win98-*,mingw32_686-msvcrt_win98-*}',
+    # 9x limited memory
+    'dict': '128m',
+  },
+  {
+    'name': '32_686-400',
+    'items': [{'profile': '32_686-ucrt_win95', 'branch': b} for b in b__ucrt__emutls],
+    'pattern': 'mingw32_686-ucrt_win95-*',
     # 9x limited memory
     'dict': '128m',
   },
   {
     'name': '32_486-410',
-    'items': [{'profile': '32_486-msvcrt_win98', 'branch': b} for b in _b_std + _b_emutls],
-    'pattern': 'mingw32_486-msvcrt_win98-*',
+    'items': [
+      *({'profile': '32_486-ucrt_win98', 'branch': b} for b in b__ucrt__std),
+      *({'profile': '32_486-msvcrt_win98', 'branch': b} for b in b__pre_ucrt),
+    ],
+    'pattern': '{mingw32_486-ucrt_win98-*,mingw32_486-msvcrt_win98-*}',
+    # 9x limited memory
+    'dict': '128m',
+  },
+  {
+    'name': '32_486-400',
+    'items': [{'profile': '32_486-ucrt_win95', 'branch': b} for b in b__ucrt__emutls],
+    'pattern': 'mingw32_486-ucrt_win95-*',
     # 9x limited memory
     'dict': '128m',
   },
   {
     'name': '32_386-400',
-    'items': [{'profile': '32_386-msvcrt_win95', 'branch': b} for b in _b_emutls + _b_std_15_14_13],
+    'items': [{'profile': '32_386-msvcrt_win95', 'branch': b} for b in b__pre_tls + b__ml_tls__emutls],
     'pattern': 'mingw32_386-msvcrt_win95-*',
     # 9x limited memory
     'dict': '128m',
@@ -222,8 +293,8 @@ sat_group: list[SatGroup] = [
   {
     'name': '-u8crt',
     'items': [
-      *({'profile': '64-u8crt', 'branch': b} for b in _b_dev),
-      *({'profile': '32-u8crt', 'branch': b} for b in _b_dev),
+      *({'profile': '64-u8crt', 'branch': b} for b in b__dev),
+      *({'profile': '32-u8crt', 'branch': b} for b in b__dev),
     ],
     'pattern': 'mingw*-u8crt-*',
     # 32-bit limited address space
@@ -232,11 +303,11 @@ sat_group: list[SatGroup] = [
   {
     'name': '-optimize',
     'items': [
-      *({'profile': '64-ucrt_og', 'branch': b} for b in _b_dev),
-      *({'profile': '64-ucrt_o1', 'branch': b} for b in _b_dev),
-      *({'profile': '64-ucrt_oz', 'branch': b} for b in _b_dev),
-      *({'profile': '64-ucrt_os', 'branch': b} for b in _b_dev),
-      *({'profile': '64-ucrt_o3', 'branch': b} for b in _b_dev),
+      *({'profile': '64-ucrt_og', 'branch': b} for b in b__dev),
+      *({'profile': '64-ucrt_o1', 'branch': b} for b in b__dev),
+      *({'profile': '64-ucrt_oz', 'branch': b} for b in b__dev),
+      *({'profile': '64-ucrt_os', 'branch': b} for b in b__dev),
+      *({'profile': '64-ucrt_o3', 'branch': b} for b in b__dev),
     ],
     'pattern': 'mingw64-ucrt_o*-*',
     'dict': '1024m',

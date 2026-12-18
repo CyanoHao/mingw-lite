@@ -312,6 +312,12 @@ BRANCHES: Dict[str, BranchVersions] = {
   ),
 }
 
+BRANCHES['17+emutls'] = dataclasses.replace(
+  BRANCHES['next'],
+  display_version = BRANCHES['next'].gcc + '+emutls',
+  native_tls = False,
+)
+
 BRANCHES['16+emutls'] = dataclasses.replace(
   BRANCHES['16'],
   display_version = BRANCHES['16'].gcc + '+emutls',
@@ -406,8 +412,8 @@ PROFILES: Dict[str, Optional[ProfileInfo]] = {
 
   '64_v2-mcf':    _create_profile('64_v2', 'ucrt',   'mcf',   '6.1', opt_lto = True, opt_lv = OptLv.O2),
   '64_v2-win32':  _create_profile('64_v2', 'ucrt',   'win32', '6.0', opt_lto = True, opt_lv = OptLv.O2),
-  '64_v2-ucrt':   _create_profile('64_v2', 'ucrt',   'posix', '5.2', opt_lto = True, opt_lv = OptLv.O2),
-  '64_v2-msvcrt': _create_profile('64_v2', 'msvcrt', 'posix', '5.2', opt_lto = True, opt_lv = OptLv.O2),
+  '64_v2-ucrt':   None, # branch-dependent
+  '64_v2-msvcrt': None, # branch-dependent
 
   #################################################
   # profile variants for earlier Windows versions #
@@ -416,9 +422,14 @@ PROFILES: Dict[str, Optional[ProfileInfo]] = {
   '64-ucrt_ws2003':    _create_profile('64', 'ucrt',   'posix', '5.2'),
   '64-msvcrt_ws2003':  _create_profile('64', 'msvcrt', 'posix', '5.2'),
   '32-ucrt_winxp':     _create_profile('32', 'ucrt',   'posix', '5.1'),
+  '32-ucrt_win2000':   _create_profile('32', 'ucrt',   'posix', '5.0'),
   '32-msvcrt_win2000': _create_profile('32', 'msvcrt', 'posix', '5.0'),
 
+  '32_686-ucrt_win98':   _create_profile('32_686', 'ucrt',   'posix', '3.9999+4.10'),
+  '32_686-ucrt_win95':   _create_profile('32_686', 'ucrt',   'posix', '3.9999+4.00'),
   '32_686-msvcrt_win98': _create_profile('32_686', 'msvcrt', 'posix', '3.9999+4.10'),
+  '32_486-ucrt_win98':   _create_profile('32_486', 'ucrt',   'posix', '3.9999+4.10'),
+  '32_486-ucrt_win95':   _create_profile('32_486', 'ucrt',   'posix', '3.9999+4.00'),
   '32_486-msvcrt_win98': _create_profile('32_486', 'msvcrt', 'posix', '3.9999+4.10'),
   '32_386-msvcrt_win95': _create_profile('32_386', 'msvcrt', 'posix', '3.9999+4.00'),
 
@@ -458,6 +469,9 @@ BRANCH_DEPENDENT_PROFILES: Dict[str, Callable[[str, str], ProfileInfo]] = {
   '64-msvcrt': _gcc_16_requires_vista('64', 'msvcrt', 'posix', '5.2'),
   '32-ucrt':   _gcc_16_requires_vista('32', 'ucrt',   'posix', '5.1'),
   '32-msvcrt': _gcc_16_requires_vista('32', 'msvcrt', 'posix', '5.1'),
+
+  '64_v2-ucrt':   _gcc_16_requires_vista('64_v2', 'ucrt',   'posix', '5.2', opt_lto = True, opt_lv = OptLv.O2),
+  '64_v2-msvcrt': _gcc_16_requires_vista('64_v2', 'msvcrt', 'posix', '5.2', opt_lto = True, opt_lv = OptLv.O2),
 }
 
 def resolve_profile(config: argparse.Namespace) -> BranchProfile:
