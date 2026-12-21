@@ -203,6 +203,7 @@ def extract_shared_libs(
     else:
       file.unlink()
 
+  # part 2: lib/*.dll
   dll_in_lib = [*lib_dir.glob('*.dll')]
   for dll in dll_in_lib:
     if shared_prefix:
@@ -210,6 +211,11 @@ def extract_shared_libs(
       shutil.move(dll, shared_prefix / 'bin' / dll.name)
     else:
       dll.unlink()
+
+  # part 3: remove *.la
+  for la in lib_dir.glob('*.la'):
+    if la not in exclude_files:
+      la.unlink()
 
 def make_custom(cwd: Path, extra_args: List[str], jobs: int):
   subprocess.run(
