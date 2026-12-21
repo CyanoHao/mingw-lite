@@ -3,13 +3,13 @@
 #include "_dll.h"
 #include "ddk.h"
 
-#include <ntdef.h>
-#include <shlobj.h>
 #include <windows.h>
-#include <winternl.h>
 
-// after <windows.h>
+#include <ntdef.h>
 #include <shellapi.h>
+#include <shlobj.h>
+#include <shlwapi.h>
+#include <winternl.h>
 
 #include <direct.h>
 #include <io.h>
@@ -137,6 +137,9 @@ namespace mingw_thunk
   __DECLARE_MS_IMPORT(CommandLineToArgvW)
   __DECLARE_MS_IMPORT(SHGetPathFromIDListA)
   __DECLARE_MS_IMPORT(SHGetPathFromIDListW)
+
+  // shlwapi
+  __DECLARE_MS_IMPORT(SHDeleteKeyW)
 
   // crt: environment
   __DECLARE_MS_IMPORT(_putenv)

@@ -3,9 +3,10 @@ from typing import Dict
 CHECKSUMS: Dict[str, str] = {
   'PDCurses-3.9.tar.gz': '590dbe0f5835f66992df096d3602d0271103f90cf8557a5d124f693c2b40d7ec',
 
-  'Python-3.12.14.tar.xz': '5c8462af5790baf43a321a1559dbe0db06d1be4300fb85fb53c40060668e548a',
-  'Python-3.13.15.tar.xz': '1e66a7945a48390ee4c2a4268a0e4185884059a13c4aab6d148aa208deea4a76',
-  'Python-3.14.7.tar.xz': '3b48dac8fb59f62eaa67ac83c1eb12bda1b7a08406dd286e252c11a66be27f81',
+  'Python-3.12.16.tar.xz': 'b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c',
+  'Python-3.13.18.tar.xz': 'abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68',
+  'Python-3.14.11.tar.xz': '700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335',
+  'Python-3.15.3.tar.xz': '56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8',
 
   'binutils-2.41.tar.xz': 'ae9a5789e23459e59606e6714723f2d3ffc31c03174191ef0d015bdf06007450',
   'binutils-2.43.1.tar.zst': 'ad1b625031099c8ac09c7864bf9d352f908510de4bd25cf50ff21022bc66f7ca',
@@ -15,7 +16,7 @@ CHECKSUMS: Dict[str, str] = {
   'expat-2.5.0.tar.xz': 'ef2420f0232c087801abf705e89ae65f6257df6b7931d37846a193ef2e8cdcbe',
   'expat-2.6.4.tar.xz': 'a695629dae047055b37d50a0ff4776d1d45d0a4c842cf4ccee158441f55ff7ee',
   'expat-2.7.5.tar.xz': '1032dfef4ff17f70464827daa28369b20f6584d108bc36f17ab1676e1edd2f91',
-  'expat-2.8.3.tar.xz': 'f6256df90c906773d344da084402b7d3e4f22ed41b1a59c989098a83d3ea0c85',
+  'expat-2.11.0.tar.xz': '61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa',
 
   'gcc-13.5.0.tar.xz': 'ec3df0015ed01411f91f9a9cd5b4da3070eb1222b02fadf4133c30c090399855',
   'gcc-14.4.0.tar.xz': '752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9',
@@ -28,6 +29,7 @@ CHECKSUMS: Dict[str, str] = {
   'gdb-14.2.tar.xz': '2d4dd8061d8ded12b6c63f55e45344881e8226105f4d2a9b234040efa5ce7772',
   'gdb-15.2.tar.xz': '83350ccd35b5b5a0cba6b334c41294ea968158c573940904f00b92f76345314d',
   'gdb-17.2.tar.xz': '1c036c0d72e4b3d1fb5c94c88632add6f9d76f4d7c4d2ea793c12a9f19a3228c',
+  'gdb-18.1.tar.xz': 'cd9fc3fe2b47743840e42c1592d3d87f8302eb18639c0b8b4ba0898002e2348f',
 
   'gmp-6.3.0.tar.zst': '7f55d73f472c29cc14d7fa985f3654d48829415b649eaf61646b7b33f2a80e27',
 
@@ -44,8 +46,9 @@ CHECKSUMS: Dict[str, str] = {
   'mcfgthread-1.8-ga.4.tar.gz': 'd2318ef761927860b7a8963308145065047d8ad2102313b26e6eb2d88d9ef1e3',
   'mcfgthread-2.1-ga.1.tar.gz': '73d4ea39e8eee30738ed3f4a35f6cc4e5c6cba62570908ee37d1fc0bf5a7d722',
   'mcfgthread-2.4-ga.2.tar.gz': '5980164f6aa7ac4ea89dc8522b51a449afcc644c3786a25236124bec045e70f3',
+  'mcfgthread-2.5-ga.2.tar.gz': '7d7b78d21e9680eec939c01fe6c28ba5b86e0922009947d2530f34c9cef98796',
 
-  'meson-1.11.2.tar.gz': '698feae069cef3ecd4d7aaf281d7df359bdfcf555a9a1564383d3b913fa8a736',
+  'meson-1.13.0.tar.gz': '9c689a80a73bd51d98868f463f3554a64e4def838a609c2bfd223f048b0c2d02',
 
   'mingw-w64-v11.0.1.tar.bz2': '3f66bce069ee8bed7439a1a13da7cb91a5e67ea6170f21317ac7f5794625ee10',
   'mingw-w64-v12.0.0.tar.bz2': 'cc41898aac4b6e8dd5cffd7331b9d9515b912df4420a3a612b5ea2955bbeed2f',
@@ -63,13 +66,15 @@ CHECKSUMS: Dict[str, str] = {
   'pkgconf-pkgconf-2.1.1.tar.gz': '6a181e0bf1195e95b7cd535a1854827aedb383b26b1fc24ca13586cb5e8e55af',
   'pkgconf-pkgconf-2.3.0.tar.gz': '0ee103cd390c3ee0e77a7a1c71dcb79a50a426fa2a648f6d07f2678c23adc5e3',
   'pkgconf-pkgconf-2.5.1.tar.gz': '79721badcad1987dead9c3609eb4877ab9b58821c06bdacb824f2c8897c11f2a',
-  'pkgconf-3.0.5.tar.xz': '3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace',
+  'pkgconf-3.0.11.tar.xz': 'd0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4',
 
-  'setuptools-84.0.0.tar.gz': '1cdd0d67229315c742282343f265cac91bb0976f83b2cf78dfa2f4a14343fe2a',
+  'setuptools-84.2.1.tar.gz': '99f6fbe42e4857bf52f43915a9505e2a9d1439f9c7652823a22822fd73d35bb0',
 
-  'xmake-3.1.0.tar.gz': '84aae0926d293f486297dfb63fc4cd802218124c9c91b141f2004dcc4d509fdd',
+  'xmake-3.1.3.tar.gz': 'b995cc16378bc826661537e1caed2d5b9c25d10581370e80086670b85d6b71ed',
 
-  'zlib-1.3.2.tar.gz': 'bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16',
+  'zlib-1.3.2.tar.xz': 'd7a0654783a4da529d1bb793b7ad9c3318020af77667bcae35f95d0e42a792f3',
+  'zlib-1.4.tar.xz': '4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c',
 
   'zstd-1.5.7.tar.zst': '5b331d961d6989dc21bb03397fc7a2a4d86bc65a14adc5ffbbce050354e30fd2',
+  'zstd-1.6.0.tar.zst': '2ca30d45c7a61f255e17024373f7fe75b6403b2ade6b21220c1472964d8a466a',
 }

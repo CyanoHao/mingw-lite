@@ -49,9 +49,9 @@ class BranchVersions:
 
   display_version: Optional[str] = None
 
-  meson: str = '1.11.2'
-  setuptools: str = '84.0.0'
-  xmake: str = '3.1.0'
+  meson: str = '1.13.0'
+  setuptools: str = '84.2.1'
+  xmake: str = '3.1.3'
 
 @dataclass
 class ProfileInfo:
@@ -122,13 +122,13 @@ BRANCHES: Dict[str, BranchVersions] = {
     short_import = True,
     thunk_free_os = Version('6.0'),
 
-    mcfgthread = '2.4-ga.2',
+    mcfgthread = '2.5-ga.2',
     mingw = '14.0.0',
     nowide = '11.3.1',
 
     binutils = '2.47',
-    expat = '2.8.3',
-    gdb = '17.2',
+    expat = '2.11.0',
+    gdb = '18.1',
     gmp = '6.3.0',
     iconv = '1.19',
     isl = '0.28',
@@ -136,10 +136,10 @@ BRANCHES: Dict[str, BranchVersions] = {
     mpc = '1.4.1',
     mpfr = '4.2.2',
     pdcurses = '3.9',
-    pkgconf = '3.0.5',
-    python = '3.14.7',
-    zlib_net = '1.3.2',
-    zstd = '1.5.7',
+    pkgconf = '3.0.11',
+    python = '3.15.3',
+    zlib_net = '1.4',
+    zstd = '1.6.0',
   ),
   'current': BranchVersions(
     gcc = '16-20261219',
@@ -155,13 +155,13 @@ BRANCHES: Dict[str, BranchVersions] = {
     short_import = True,
     thunk_free_os = Version('6.0'),
 
-    mcfgthread = '2.4-ga.2',
+    mcfgthread = '2.5-ga.2',
     mingw = '14.0.0',
     nowide = '11.3.1',
 
     binutils = '2.47',
-    expat = '2.8.3',
-    gdb = '17.2',
+    expat = '2.11.0',
+    gdb = '18.1',
     gmp = '6.3.0',
     iconv = '1.19',
     isl = '0.28',
@@ -169,10 +169,10 @@ BRANCHES: Dict[str, BranchVersions] = {
     mpc = '1.4.1',
     mpfr = '4.2.2',
     pdcurses = '3.9',
-    pkgconf = '3.0.5',
-    python = '3.14.7',
-    zlib_net = '1.3.2',
-    zstd = '1.5.7',
+    pkgconf = '3.0.11',
+    python = '3.15.3',
+    zlib_net = '1.4',
+    zstd = '1.6.0',
   ),
   '16': BranchVersions(
     gcc = '16.2.0',
@@ -193,8 +193,8 @@ BRANCHES: Dict[str, BranchVersions] = {
     nowide = '11.3.1',
 
     binutils = '2.47',
-    expat = '2.8.3',
-    gdb = '17.2',
+    expat = '2.11.0',
+    gdb = '18.1',
     gmp = '6.3.0',
     iconv = '1.19',
     isl = '0.28',
@@ -202,10 +202,10 @@ BRANCHES: Dict[str, BranchVersions] = {
     mpc = '1.4.1',
     mpfr = '4.2.2',
     pdcurses = '3.9',
-    pkgconf = '3.0.5',
-    python = '3.14.7',
-    zlib_net = '1.3.2',
-    zstd = '1.5.7',
+    pkgconf = '3.0.11',
+    python = '3.15.3',
+    zlib_net = '1.4',
+    zstd = '1.6.0',
   ),
   '15': BranchVersions(
     gcc = '15.3.0',
@@ -237,7 +237,7 @@ BRANCHES: Dict[str, BranchVersions] = {
     mpfr = '4.2.2',
     pdcurses = '3.9',
     pkgconf = '2.5.1',
-    python = '3.14.7',
+    python = '3.14.11',
     zlib_net = '1.3.2',
     zstd = '1.5.7',
   ),
@@ -271,7 +271,7 @@ BRANCHES: Dict[str, BranchVersions] = {
     mpfr = '4.2.2',
     pdcurses = '3.9',
     pkgconf = '2.3.0',
-    python = '3.13.15',
+    python = '3.13.18',
     zlib_net = '1.3.2',
     zstd = '1.5.7',
   ),
@@ -306,7 +306,7 @@ BRANCHES: Dict[str, BranchVersions] = {
     nowide = '11.3.0',  # 11.3.1 is not ABI compatible
     pdcurses = '3.9',
     pkgconf = '2.1.1',
-    python = '3.12.14',
+    python = '3.12.16',
     zlib_net = '1.3.2',
     zstd = '1.5.7',
   ),

@@ -40,7 +40,7 @@ index 23312471c65..50ef661fa32 100644
  #define _SIZEOF_PYTIME_T 8
  
 diff --git a/Modules/blake2module.c b/Modules/blake2module.c
-index c4fbd204d56..96116e4093e 100644
+index 957fa73f686..7be70f4c4a5 100644
 --- a/Modules/blake2module.c
 +++ b/Modules/blake2module.c
 @@ -33,10 +33,10 @@
@@ -80,7 +80,7 @@ index c4fbd204d56..96116e4093e 100644
      (void) eax1; (void) ebx1; (void) ecx1; (void) edx1;
      (void) eax7; (void) ebx7; (void) ecx7; (void) edx7;
 diff --git a/Modules/hmacmodule.c b/Modules/hmacmodule.c
-index d3f86065125..1c49bfdd155 100644
+index 6e1d048da82..b8760f7803d 100644
 --- a/Modules/hmacmodule.c
 +++ b/Modules/hmacmodule.c
 @@ -24,10 +24,10 @@
@@ -91,14 +91,14 @@ index d3f86065125..1c49bfdd155 100644
 -#  include <cpuid.h>
 -#elif defined(_M_X64)
 -#  include <intrin.h>
-+#if defined(_M_X64) && (defined(__x86_64__) && defined(__MINGW32__))
++#if defined(_M_X64) || (defined(__x86_64__) && defined(__MINGW32__))
 +#include <intrin.h>
 +#elif defined(__x86_64__) && defined(__GNUC__)
 +#include <cpuid.h>
  #endif
  
  #if defined(__APPLE__) && defined(__arm64__)
-@@ -1717,10 +1717,7 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
+@@ -1728,10 +1728,7 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
  {
      int eax1 = 0, ebx1 = 0, ecx1 = 0, edx1 = 0;
      int eax7 = 0, ebx7 = 0, ecx7 = 0, edx7 = 0;
@@ -110,7 +110,7 @@ index d3f86065125..1c49bfdd155 100644
      int info1[4] = { 0 };
      __cpuidex(info1, 1, 0);
      eax1 = info1[0], ebx1 = info1[1], ecx1 = info1[2], edx1 = info1[3];
-@@ -1728,6 +1725,9 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
+@@ -1739,6 +1736,9 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
      int info7[4] = { 0 };
      __cpuidex(info7, 7, 0);
      eax7 = info7[0], ebx7 = info7[1], ecx7 = info7[2], edx7 = info7[3];
@@ -121,10 +121,10 @@ index d3f86065125..1c49bfdd155 100644
      // fmt: off
      (void)eax1; (void)ebx1; (void)ecx1; (void)edx1;
 diff --git a/Modules/posixmodule.c b/Modules/posixmodule.c
-index 7bf8bc9e5d9..82f34e47a26 100644
+index 99f8629a11d..7ca940a4439 100644
 --- a/Modules/posixmodule.c
 +++ b/Modules/posixmodule.c
-@@ -219,6 +219,7 @@
+@@ -221,6 +221,7 @@
  #  if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM)
  #    define HAVE_SYMLINK
  #  endif /* MS_WINDOWS_DESKTOP | MS_WINDOWS_SYSTEM */
@@ -132,7 +132,7 @@ index 7bf8bc9e5d9..82f34e47a26 100644
  #endif
  
  
-@@ -5240,7 +5241,7 @@ os__path_splitroot_impl(PyObject *module, path_t *path)
+@@ -5269,7 +5270,7 @@ os__path_splitroot_impl(PyObject *module, path_t *path)
      }
  
      Py_BEGIN_ALLOW_THREADS
@@ -141,11 +141,24 @@ index 7bf8bc9e5d9..82f34e47a26 100644
      Py_END_ALLOW_THREADS
      if (FAILED(ret)) {
          result = Py_BuildValue("sO", "", path->object);
+diff --git a/PC/pyconfig.h b/PC/pyconfig.h
+index bb0c89651ab..5e19770261f 100644
+--- a/PC/pyconfig.h
++++ b/PC/pyconfig.h
+@@ -550,7 +550,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
+ #define WITH_PYMALLOC 1
+ 
+ /* Define if you want to compile in mimalloc memory allocator. */
+-#define WITH_MIMALLOC 1
++/* #undef WITH_MIMALLOC */
+ 
+ /* Define if you have clock.  */
+ /* #define HAVE_CLOCK */
 diff --git a/Python/sysmodule.c b/Python/sysmodule.c
-index eeb9ef2fbff..69069f8e9f3 100644
+index 0194d2467b2..babb8ce78ac 100644
 --- a/Python/sysmodule.c
 +++ b/Python/sysmodule.c
-@@ -3892,6 +3892,8 @@ _PySys_InitCore(PyThreadState *tstate, PyObject *sysdict)
+@@ -3896,6 +3896,8 @@ _PySys_InitCore(PyThreadState *tstate, PyObject *sysdict)
  #ifdef MS_COREDLL
      SET_SYS("dllhandle", PyLong_FromVoidPtr(PyWin_DLLhModule));
      SET_SYS_FROM_STRING("winver", PyWin_DLLVersionString);

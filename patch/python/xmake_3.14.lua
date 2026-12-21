@@ -1,5 +1,5 @@
 set_languages('c11')
-add_rules('mode.debug', 'mode.release', 'mode.minsizerel')
+add_rules('mode.debug', 'mode.release')
 
 add_defines(
   'DONT_USE_SEH',
@@ -41,7 +41,6 @@ target('pythoncore')
     '_Py_HAVE_ZLIB')
   add_includedirs(
     'Include/internal',
-    'Include/internal/mimalloc',
     'Modules/_hacl',
     'Modules/_hacl/include')
   add_headerfiles(

@@ -230,7 +230,9 @@ def _gdb(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'disable-runtime-linking-aw.patch')
 
     # Fix path corruption
-    if v.major >= 15:
+    if v.major >= 18:
+      patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-path-corruption_18.patch')
+    elif v.major >= 15:
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-path-corruption_15.patch')
     else:
       # early implementation is so buggy that we simply ignore it
@@ -238,13 +240,16 @@ def _gdb(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
       pass
 
     # Fix thread
-    if v.major >= 16:
+    if v.major >= 18:
+      pass
+    elif v.major >= 16:
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-thread_16.patch')
     else:
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-thread_14.patch')
 
     # Fix iconv 'CP65001'
-    patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-iconv-cp65001.patch')
+    if v.major < 18:
+      patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-iconv-cp65001.patch')
 
     # Fix pythondir
     if not ver.utf8_thunk:
@@ -257,11 +262,12 @@ def _gdb(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
     else:
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'ignore-long-path_buggy.patch')
 
+    # Fix 9x select
     if ver.min_os.major < 4:
-      # Fix 9x select
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-9x-select.patch')
 
-      # Fix 9x negative P/TID
+    # Fix 9x negative P/TID
+    if v.major < 18 and ver.min_os.major < 4:
       patch(paths.src_dir.gdb, paths.patch_dir / 'gdb' / 'fix-9x-negative-ptid.patch')
 
     patch_done(paths.src_dir.gdb)
@@ -494,7 +500,10 @@ def _python(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
       patch(paths.src_dir.python, paths.patch_dir / 'python/fix-thread-touch-last-error_3.12.patch')
 
     # Alternative build system
-    if v >= Version('3.14'):
+    if v >= Version('3.15'):
+      shutil.copy(paths.patch_dir / 'python/xmake_3.15.lua', paths.src_dir.python / 'xmake.lua')
+      patch(paths.src_dir.python, paths.patch_dir / 'python/fix-mingw-build_3.15.patch')
+    elif v >= Version('3.14'):
       shutil.copy(paths.patch_dir / 'python/xmake_3.14.lua', paths.src_dir.python / 'xmake.lua')
       patch(paths.src_dir.python, paths.patch_dir / 'python/fix-mingw-build_3.14.patch')
     elif v >= Version('3.13'):
@@ -504,10 +513,6 @@ def _python(ver: BranchProfile, paths: ProjectPaths, download_only: bool):
       shutil.copy(paths.patch_dir / 'python/xmake_3.12.lua', paths.src_dir.python / 'xmake.lua')
       patch(paths.src_dir.python, paths.patch_dir / 'python/fix-mingw-build_3.12.patch')
     shutil.copy(paths.patch_dir / 'python/python-config.sh', paths.src_dir.python / 'python-config.sh')
-
-    # Fix CPUID use
-    if v >= Version('3.13'):
-      patch(paths.src_dir.python, paths.patch_dir / 'python/mimalloc-cpuid-check.patch')
 
     patch_done(paths.src_dir.python)
 

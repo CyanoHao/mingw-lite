@@ -1,0 +1,169 @@
+diff --git a/Include/internal/pycore_condvar.h b/Include/internal/pycore_condvar.h
+index 55271f0a411..5815a5233c7 100644
+--- a/Include/internal/pycore_condvar.h
++++ b/Include/internal/pycore_condvar.h
+@@ -35,6 +35,7 @@
+ #  define WIN32_LEAN_AND_MEAN
+ #endif
+ #include <windows.h>              // CRITICAL_SECTION
++#undef _POSIX_THREADS
+ 
+ /* options */
+ /* emulated condition variables are provided for those that want
+diff --git a/Include/internal/pycore_pythread.h b/Include/internal/pycore_pythread.h
+index 8457b07340f..d3e48fd706c 100644
+--- a/Include/internal/pycore_pythread.h
++++ b/Include/internal/pycore_pythread.h
+@@ -16,6 +16,10 @@ extern "C" {
+                             && !defined(_POSIX_SEMAPHORES))
+ #  include <unistd.h>             // _POSIX_THREADS, _POSIX_SEMAPHORES
+ #endif
++#ifdef NT_THREADS
++#  undef _POSIX_THREADS
++#endif
++
+ #if (defined(HAVE_PTHREAD_H) && !defined(_POSIX_THREADS) \
+                              && !defined(_POSIX_SEMAPHORES))
+    // This means pthreads are not implemented in libc headers, hence the macro
+diff --git a/Include/internal/pycore_time.h b/Include/internal/pycore_time.h
+index b671225ca6e..66d3641b74e 100644
+--- a/Include/internal/pycore_time.h
++++ b/Include/internal/pycore_time.h
+@@ -59,9 +59,7 @@ extern "C" {
+ 
+ #include "pycore_runtime_structs.h" // _PyTimeFraction
+ 
+-#ifdef __clang__
+ struct timeval;
+-#endif
+ 
+ #define _SIZEOF_PYTIME_T 8
+ 
+diff --git a/Modules/blake2module.c b/Modules/blake2module.c
+index 5ea64cb2888..e978401e1ba 100644
+--- a/Modules/blake2module.c
++++ b/Modules/blake2module.c
+@@ -34,10 +34,10 @@
+ // pulled into the build automatically, and then only the CPU autodetection will
+ // need to be updated here.
+ 
+-#if defined(__x86_64__) && defined(__GNUC__)
+-#include <cpuid.h>
+-#elif defined(_M_X64)
++#if defined(_M_X64) || (defined(__x86_64__) && defined(__MINGW32__))
+ #include <intrin.h>
++#elif defined(__x86_64__) && defined(__GNUC__)
++#include <cpuid.h>
+ #endif
+ 
+ #include <stdbool.h>
+@@ -134,10 +134,7 @@ blake2module_init_cpu_features(Blake2State *state)
+      * in hmacmodule.c */
+     int eax1 = 0, ebx1 = 0, ecx1 = 0, edx1 = 0;
+     int eax7 = 0, ebx7 = 0, ecx7 = 0, edx7 = 0;
+-#if defined(__x86_64__) && defined(__GNUC__)
+-    __cpuid_count(1, 0, eax1, ebx1, ecx1, edx1);
+-    __cpuid_count(7, 0, eax7, ebx7, ecx7, edx7);
+-#elif defined(_M_X64)
++#if defined(_M_X64) || (defined(__x86_64__) && defined(__MINGW32__))
+     int info1[4] = {0};
+     __cpuidex(info1, 1, 0);
+     eax1 = info1[0], ebx1 = info1[1], ecx1 = info1[2], edx1 = info1[3];
+@@ -145,6 +142,9 @@ blake2module_init_cpu_features(Blake2State *state)
+     int info7[4] = {0};
+     __cpuidex(info7, 7, 0);
+     eax7 = info7[0], ebx7 = info7[1], ecx7 = info7[2], edx7 = info7[3];
++#elif defined(__x86_64__) && defined(__GNUC__)
++    __cpuid_count(1, 0, eax1, ebx1, ecx1, edx1);
++    __cpuid_count(7, 0, eax7, ebx7, ecx7, edx7);
+ #endif
+     // fmt: off
+     (void)eax1; (void)ebx1; (void)ecx1; (void)edx1;
+diff --git a/Modules/hmacmodule.c b/Modules/hmacmodule.c
+index a76a7056e49..af121426e52 100644
+--- a/Modules/hmacmodule.c
++++ b/Modules/hmacmodule.c
+@@ -24,10 +24,10 @@
+  * Taken from blake2module.c. In the future, detection of SIMD support
+  * should be delegated to https://github.com/python/cpython/pull/125011.
+  */
+-#if defined(__x86_64__) && defined(__GNUC__)
+-#  include <cpuid.h>
+-#elif defined(_M_X64)
+-#  include <intrin.h>
++#if defined(_M_X64) || (defined(__x86_64__) && defined(__MINGW32__))
++#include <intrin.h>
++#elif defined(__x86_64__) && defined(__GNUC__)
++#include <cpuid.h>
+ #endif
+ 
+ #if defined(__APPLE__) && defined(__arm64__)
+@@ -1562,10 +1562,7 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
+ {
+     int eax1 = 0, ebx1 = 0, ecx1 = 0, edx1 = 0;
+     int eax7 = 0, ebx7 = 0, ecx7 = 0, edx7 = 0;
+-#if defined(__x86_64__) && defined(__GNUC__)
+-    __cpuid_count(1, 0, eax1, ebx1, ecx1, edx1);
+-    __cpuid_count(7, 0, eax7, ebx7, ecx7, edx7);
+-#elif defined(_M_X64)
++#if defined(_M_X64) || (defined(__x86_64__) && defined(__MINGW32__))
+     int info1[4] = {0};
+     __cpuidex(info1, 1, 0);
+     eax1 = info1[0], ebx1 = info1[1], ecx1 = info1[2], edx1 = info1[3];
+@@ -1573,6 +1570,9 @@ hmacmodule_init_cpu_features(hmacmodule_state *state)
+     int info7[4] = {0};
+     __cpuidex(info7, 7, 0);
+     eax7 = info7[0], ebx7 = info7[1], ecx7 = info7[2], edx7 = info7[3];
++#elif defined(__x86_64__) && defined(__GNUC__)
++    __cpuid_count(1, 0, eax1, ebx1, ecx1, edx1);
++    __cpuid_count(7, 0, eax7, ebx7, ecx7, edx7);
+ #endif
+     // fmt: off
+     (void)eax1; (void)ebx1; (void)ecx1; (void)edx1;
+diff --git a/Modules/posixmodule.c b/Modules/posixmodule.c
+index f7b52dcb12f..c3fa5a2216a 100644
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -224,6 +224,7 @@
+ #  if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM)
+ #    define HAVE_SYMLINK
+ #  endif /* MS_WINDOWS_DESKTOP | MS_WINDOWS_SYSTEM */
++#  include <process.h>
+ #endif
+ 
+ 
+@@ -5743,7 +5744,7 @@ os__path_splitroot_impl(PyObject *module, path_t *path)
+     }
+ 
+     Py_BEGIN_ALLOW_THREADS
+-    ret = PathCchSkipRoot(buffer, &end);
++    ret = PathCchSkipRoot(buffer, (const wchar_t **)&end);
+     Py_END_ALLOW_THREADS
+     if (FAILED(ret)) {
+         result = Py_BuildValue("sO", "", path->object);
+diff --git a/PC/pyconfig.h b/PC/pyconfig.h
+index b5069328796..f3d8a1d3fac 100644
+--- a/PC/pyconfig.h
++++ b/PC/pyconfig.h
+@@ -552,7 +552,7 @@ Py_NO_ENABLE_SHARED to find out.  Also support MS_NO_COREDLL for b/w compat */
+ #define WITH_PYMALLOC 1
+ 
+ /* Define if you want to compile in mimalloc memory allocator. */
+-#define WITH_MIMALLOC 1
++/* #undef WITH_MIMALLOC */
+ 
+ /* Define if you have clock.  */
+ /* #define HAVE_CLOCK */
+diff --git a/Python/sysmodule.c b/Python/sysmodule.c
+index 59f5171406a..5f1c19eaaaa 100644
+--- a/Python/sysmodule.c
++++ b/Python/sysmodule.c
+@@ -4083,6 +4083,8 @@ _PySys_InitCore(PyThreadState *tstate, PyObject *sysdict)
+ #ifdef MS_COREDLL
+     SET_SYS("dllhandle", PyLong_FromVoidPtr(PyWin_DLLhModule));
+     SET_SYS_FROM_STRING("winver", PyWin_DLLVersionString);
++#else
++    SET_SYS_FROM_STRING("winver", "");
+ #endif
+ #ifdef ABIFLAGS
+     SET_SYS_FROM_STRING("abiflags", ABIFLAGS);

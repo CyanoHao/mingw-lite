@@ -1,5 +1,5 @@
 diff --git a/mingw-w64-crt/ssp/stack_chk_guard.c b/mingw-w64-crt/ssp/stack_chk_guard.c
-index 6a4d862cc..9d961e333 100644
+index 6a4d862cc..499f0033b 100644
 --- a/mingw-w64-crt/ssp/stack_chk_guard.c
 +++ b/mingw-w64-crt/ssp/stack_chk_guard.c
 @@ -8,7 +8,7 @@
@@ -7,7 +7,7 @@ index 6a4d862cc..9d961e333 100644
  #include <stdint.h>
  
 -void *__stack_chk_guard;
-+uintptr_t __stack_chk_guard;
++uintptr_t __stack_chk_guard = 0;
  
  #if defined __SSP__ || defined __SSP_STRONG__ || defined __SSP_ALL__
  // This function requires `no_stack_protector` because it changes the

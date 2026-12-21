@@ -278,7 +278,7 @@ class ProjectPaths:
       pkgconf = self.assets_dir / pkgconf_arx,
       setuptools = self.assets_dir / f'{src_name.setuptools}.tar.gz',
       xmake = self.assets_dir / f'{src_name.xmake}.tar.gz',
-      zlib_net = self.assets_dir / f'{src_name.zlib_net}.tar.gz',
+      zlib_net = self.assets_dir / f'{src_name.zlib_net}.tar.xz',
       zstd = self.assets_dir / f'{src_name.zstd}.tar.zst',
     )
 
