@@ -21,11 +21,13 @@ namespace mingw_thunk
                  _Out_writes_bytes_(dwBufferSize) LPVOID lpFileInformation,
                  _In_ DWORD dwBufferSize)
   {
-    __DISPATCH_THUNK_3(GetFileInformationByHandleEx,
+    __DISPATCH_THUNK_4(GetFileInformationByHandleEx,
                        const auto pfn = try_get_GetFileInformationByHandleEx(),
                        pfn,
+                       i::os_version() >= g::win32_win2k,
+                       &f::win2000_GetFileInformationByHandleEx,
                        i::is_nt(),
-                       &f::winnt_GetFileInformationByHandleEx,
+                       &f::winnt4_GetFileInformationByHandleEx,
                        &f::win9x_GetFileInformationByHandleEx);
 
     return dllimport_GetFileInformationByHandleEx(
@@ -34,6 +36,21 @@ namespace mingw_thunk
 
   namespace f
   {
+    BOOL __stdcall winnt4_GetFileInformationByHandleEx(
+        _In_ HANDLE hFile,
+        _In_ FILE_INFO_BY_HANDLE_CLASS FileInformationClass,
+        _Out_writes_bytes_(dwBufferSize) LPVOID lpFileInformation,
+        _In_ DWORD dwBufferSize)
+    {
+      // NtQueryInformationFile(FileAttributeTagInformation) requires 2000+
+      if (FileInformationClass == FileAttributeTagInfo)
+        return win9x_GetFileInformationByHandleEx(
+            hFile, FileInformationClass, lpFileInformation, dwBufferSize);
+
+      return winnt4_GetFileInformationByHandleEx(
+          hFile, FileInformationClass, lpFileInformation, dwBufferSize);
+    }
+
     BOOL __stdcall win9x_GetFileInformationByHandleEx(
         _In_ HANDLE hFile,
         _In_ FILE_INFO_BY_HANDLE_CLASS FileInformationClass,
@@ -103,7 +120,7 @@ namespace mingw_thunk
 
     // YY-Thunks 1.1.6
     // Windows Vista,  Windows Server 2008
-    BOOL __stdcall winnt_GetFileInformationByHandleEx(
+    BOOL __stdcall win2000_GetFileInformationByHandleEx(
         _In_ HANDLE hFile,
         _In_ FILE_INFO_BY_HANDLE_CLASS FileInformationClass,
         _Out_writes_bytes_(dwBufferSize) LPVOID lpFileInformation,

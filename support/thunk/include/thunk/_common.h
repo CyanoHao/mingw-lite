@@ -75,6 +75,26 @@
     }                                                                          \
   }
 
+#define __DISPATCH_THUNK_4(function,                                           \
+                           condition_1,                                        \
+                           target_1,                                           \
+                           condition_2,                                        \
+                           target_2,                                           \
+                           condition_3,                                        \
+                           target_3,                                           \
+                           fallback)                                           \
+  if (__builtin_expect(dllimport_##function == function, 0)) {                 \
+    if (condition_1) {                                                         \
+      dllimport_##function = target_1;                                         \
+    } else if (condition_2) {                                                  \
+      dllimport_##function = target_2;                                         \
+    } else if (condition_3) {                                                  \
+      dllimport_##function = target_3;                                         \
+    } else {                                                                   \
+      dllimport_##function = fallback;                                         \
+    }                                                                          \
+  }
+
 #define __DECLARE_FORCE_OVERRIDE_MINGW_EMU(function)                           \
   int force_override_mingw_emu_##fuction __asm__(                              \
       "__force_override_mingw_emu" __DLLIMPORT_SYMBOL_NAME___cdecl(function,   \
